@@ -1,0 +1,76 @@
+name: Ajna Attest
+description: >
+  Sign supply-chain attestations (Provenance + SBOM + Lifecycle) for an npm
+  package using the @ajna-inc/npmvc CLI. Drop-in before `npm publish`.
+author: Ajna
+branding:
+  icon: shield
+  color: green
+
+inputs:
+  version:
+    description: Version of @ajna-inc/npmvc to install (defaults to latest)
+    required: false
+    default: latest
+  backend:
+    description: Key backend - "local" (pure JS) or "essi" (Rust FFI)
+    required: false
+    default: local
+  key-secret-name:
+    description: >
+      Name of the repository secret holding the publisher key in
+      LocalKeyStore format. If omitted a fresh ephemeral key is
+      generated for each run (fine for public attestations; consumers
+      must trust-on-first-use or pin the DID separately).
+    required: false
+  skip-sbom:
+    description: Skip SBOM generation (speeds up CI, loses SbomCredential)
+    required: false
+    default: 'false'
+  slsa-level:
+    description: Declared SLSA level (1-4)
+    required: false
+    default: '2'
+  working-directory:
+    description: Directory containing the package.json to attest
+    required: false
+    default: .
+
+outputs:
+  did:
+    description: Publisher DID that signed this release
+    value: ${{ steps.attest.outputs.did }}
+
+runs:
+  using: composite
+  steps:
+    - name: Install @ajna-inc/npmvc
+      shell: bash
+      run: npm install -g @ajna-inc/npmvc@${{ inputs.version }}
+
+    - name: Restore or create publisher key
+      shell: bash
+      env:
+        NPMVC_KEY_SECRET: ${{ inputs.key-secret-name && secrets[inputs.key-secret-name] }}
+      run: |
+        mkdir -p "$HOME/.npmvc/wallet"
+        if [ -n "$NPMVC_KEY_SECRET" ]; then
+          echo "$NPMVC_KEY_SECRET" > "$HOME/.npmvc/wallet/key.json"
+          chmod 600 "$HOME/.npmvc/wallet/key.json"
+          echo "restored publisher key from secret"
+        else
+          npmvc init --backend ${{ inputs.backend }} || true
+        fi
+
+    - name: Attest
+      id: attest
+      shell: bash
+      working-directory: ${{ inputs.working-directory }}
+      run: |
+        args=(--backend ${{ inputs.backend }} --slsa-level ${{ inputs.slsa-level }})
+        if [ "${{ inputs.skip-sbom }}" = "true" ]; then
+          args+=(--skip-sbom)
+        fi
+        npmvc attest "${args[@]}"
+        did=$(grep -oE 'did:[a-z]+:[^ ]+' < <(cat .npmvc/attestations.jsonld) | head -1)
+        echo "did=${did}" >> "$GITHUB_OUTPUT"

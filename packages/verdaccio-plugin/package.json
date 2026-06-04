@@ -1,0 +1,25 @@
+{
+  "name": "verdaccio-ajna-supplychain",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Verdaccio middleware plugin that enforces @ajna-inc/npmvc policy on tarball fetches. STUB — do not install in production.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "main": "./dist/index.js",
+  "files": ["dist"],
+  "scripts": {
+    "build": "tsc -p tsconfig.json"
+  },
+  "peerDependencies": {
+    "@ajna-inc/npmvc": "^0.1.0",
+    "@verdaccio/types": "^11.0.0"
+  },
+  "dependencies": {
+    "tar": "^7.4.3"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.2",
+    "@types/tar": "^6.1.13",
+    "typescript": "^5.7.2"
+  }
+}

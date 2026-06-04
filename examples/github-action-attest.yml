@@ -1,0 +1,42 @@
+name: Publish (attested)
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+  id-token: write # for keyless OIDC signing later
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          registry-url: https://registry.npmjs.org
+      - run: npm ci
+      - run: npm run build --if-present
+
+      - name: Install npmvc
+        run: npm install -g @ajna-inc/npmvc
+
+      - name: Restore publisher key
+        env:
+          NPMVC_KEY: ${{ secrets.NPMVC_KEY }}            # contents of ~/.npmvc/wallet/key.json (plaintext OR encrypted)
+        run: |
+          if [ -z "$NPMVC_KEY" ]; then
+            echo "::error::NPMVC_KEY secret is missing"
+            exit 1
+          fi
+          mkdir -p ~/.npmvc/wallet
+          echo "$NPMVC_KEY" > ~/.npmvc/wallet/key.json
+          chmod 600 ~/.npmvc/wallet/key.json
+
+      - name: Publish (prepack hook runs `npmvc attest --registry https://npmvc.com`)
+        env:
+          NPMVC_KEY_PASSPHRASE: ${{ secrets.NPMVC_KEY_PASSPHRASE }}  # only needed if the key was created with --encrypt
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: npm publish --access public

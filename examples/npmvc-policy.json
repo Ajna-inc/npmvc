@@ -1,0 +1,40 @@
+{
+  "$schema": "https://npmvc.com/schemas/policy/v1",
+  "enforcement": "block",
+  "transitive": true,
+  "minAge": "7d",
+  "perPackage": {
+    "left-pad": "30d"
+  },
+  "unattested": "warn",
+  "unattestedMinAge": "30d",
+  "trustedIssuers": [
+    "https://npmvc.com/trust-root.json"
+  ],
+  "trustedAuditIssuers": [],
+  "auditMaxAge": "180d",
+  "attestationSources": ["local", "registry"],
+  "requireAuditWithin": "90d",
+  "registry": "https://npmvc.com",
+  "allowPrivateRegistry": false,
+  "publisherContinuity": {
+    "required": true,
+    "onUnauthorizedChange": "block",
+    "pinned": {}
+  },
+  "revocation": {
+    "required": true,
+    "checkVia": "webvh",
+    "registryUrl": "https://npmvc.com",
+    "maxCacheAge": "10m"
+  },
+  "waivers": [],
+  "lifecycleScripts": {
+    "postInstall": "whitelisted",
+    "whitelist": []
+  },
+  "licenses": {
+    "allowed": ["MIT", "Apache-2.0", "BSD-3-Clause", "ISC"],
+    "denied": ["AGPL-3.0", "SSPL-1.0"]
+  }
+}

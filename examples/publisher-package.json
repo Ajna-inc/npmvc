@@ -1,0 +1,15 @@
+{
+  "name": "example-published-lib",
+  "version": "1.2.3",
+  "_comment_publisher": "Set this to your DID after running `npmvc init`. The CLI refuses to attest if this field disagrees with the signing key.",
+  "publisher": "<paste your did:key here>",
+  "scripts": {
+    "build": "tsc",
+    "prepack": "npmvc attest --registry https://npmvc.com"
+  },
+  "files": [
+    "dist",
+    ".npmvc"
+  ],
+  "_comment_files": "`files` must include '.npmvc' or the signed attestations.jsonld won't ship in the tarball. `npmvc attest` warns if it's missing."
+}

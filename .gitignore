@@ -1,0 +1,58 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+npm-debug.log*
+
+# Coverage
+coverage/
+
+# npmvc local data
+.npmvc/
+.data/
+
+# Keys — never commit
+*.enc
+key.json
+recovery-request*.json
+recovery-approval*.json
+recovery-pending*.json
+
+# Vercel
+.vercel/
+
+# Next.js
+.next/
+next-env.d.ts
+tsconfig.tsbuildinfo
+
+# Env — block everything env-ish, allow a checked-in template
+.env
+.env.*
+!.env.example
+
+# Claude Code
+.claude/
+
+# Reference UI mockup
+npmvc/
+
+# Editor
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# FFI artifacts (legacy)
+vendor/ffi/*.dylib
+vendor/ffi/*.so
+vendor/ffi/*.dll

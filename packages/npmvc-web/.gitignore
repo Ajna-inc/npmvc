@@ -1,0 +1,21 @@
+# Vercel
+.vercel/
+
+# Next.js
+.next/
+next-env.d.ts
+tsconfig.tsbuildinfo
+
+# Dependencies
+node_modules/
+
+# Local storage (dev mode)
+.data/
+
+# Env — block everything env-ish, allow a checked-in template
+.env
+.env.*
+!.env.example
+
+# OS
+.DS_Store

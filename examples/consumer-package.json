@@ -1,0 +1,13 @@
+{
+  "name": "example-consumer-app",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "preinstall": "node -e \"let p=null;try{p=require.resolve('@ajna-inc/npmvc/dist/cli.js')}catch{}; if(p){require('child_process').spawnSync(process.execPath,[p,'verify'],{stdio:'inherit'}).status&&process.exit(1)} else{console.warn('npmvc: not installed yet; verify skipped')}\"",
+    "start": "node index.js"
+  },
+  "dependencies": {
+    "express": "^4.21.1"
+  },
+  "comment": "Produced by `npmvc install-hook` (default: balanced). On fresh CI without npmvc, the resolve check soft-skips so the first install can bootstrap. Once @ajna-inc/npmvc is in node_modules (or globally installed), every subsequent install enforces npmvc-policy.json."
+}
